@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       targets:
-        description: "Comma-separated subset of slices (empty = all): ios-device-arm64,ios-simulator-arm64,mac-arm64,mac-x64,android-arm64,android-arm,android-x64,linux-x64"
+        description: "Comma-separated subset of slices (empty = all): ios-device-arm64,ios-simulator-arm64,mac-arm64,mac-x64,android-arm64,android-arm,android-x64,linux-x64,linux-arm64"
         required: false
         default: ""
 
@@ -33,6 +33,9 @@ jobs:
           - { name: android, out: android-arm,         os: ubuntu-24.04, cmd: ./build_android.sh, arch: arm,   buildargs: "" }
           - { name: android, out: android-x64,         os: ubuntu-24.04, cmd: ./build_android.sh, arch: x64,   buildargs: "" }
           - { name: linux,   out: linux-x64,           os: ubuntu-24.04, cmd: ./build_linux.sh,   arch: x64,   buildargs: "" }
+          # Cross-built on x64 against Chromium's arm64 sysroot (build_linux.sh
+          # installs it): the hermetic clang is an x64 binary.
+          - { name: linux,   out: linux-arm64,         os: ubuntu-24.04, cmd: ./build_linux.sh,   arch: arm64, buildargs: "" }
         profile: [release]
     name: ${{ matrix.target.out }}-${{ matrix.profile }}
     runs-on: ${{ matrix.target.os }}

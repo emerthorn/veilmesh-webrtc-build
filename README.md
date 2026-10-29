@@ -39,6 +39,7 @@ webrtc-android-arm64-release.zip
 webrtc-android-arm-release.zip
 webrtc-android-x64-release.zip
 webrtc-linux-x64-release.zip
+webrtc-linux-arm64-release.zip
 SHA256SUMS
 ```
 
@@ -67,6 +68,35 @@ and Linux). It runs on:
 
 Expect 40 minutes (Android) to about two hours (iOS/macOS) per slice; the
 Chromium toolchain checkout is 20–40 GB. Windows slices are not built yet.
+
+### A new slice for an existing release
+
+When a slice is added to the matrix after its release was published (as
+`linux-arm64` for `webrtc-5f814cf-veilmesh.1`), build only that slice from
+the same `VERSION` and attach it; the other archives and their checksums
+stay as they are:
+
+1. **Run the slice.** GitHub → Actions → *Build libwebrtc* → **Run workflow**:
+   branch `main`, *targets* `linux-arm64` → Run workflow. It takes about an
+   hour.
+2. **Download it.** Open the finished run; under *Artifacts* download
+   `webrtc-linux-arm64-release`. GitHub wraps it in a zip of its own:
+   unzip that once, which leaves `webrtc-linux-arm64-release.zip` (keep it
+   zipped).
+3. **Checksum.** From the release page download its `SHA256SUMS` next to
+   it, then on the Mac:
+
+   ```bash
+   shasum -a 256 webrtc-linux-arm64-release.zip >> SHA256SUMS
+   sort -k2 -o SHA256SUMS SHA256SUMS
+   grep linux-arm64 SHA256SUMS   # this line also goes to webrtc-sys-build/SHA256SUMS in rust-sdks
+   ```
+
+4. **Attach.** GitHub → Releases → `webrtc-5f814cf-veilmesh.1` → ✏️ Edit:
+   delete the old `SHA256SUMS` asset, drag in `webrtc-linux-arm64-release.zip`
+   and the new `SHA256SUMS`, then **Update release**.
+
+The archive's `PROVENANCE.txt` names this repository's commit that built it.
 
 ## Building locally
 
